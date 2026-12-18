@@ -31,9 +31,9 @@ SCENARIOS = [
     ("comfortable, 0.4 C above",         22.4, 45, "OFF",    "OFF"),
     ("slightly cold (-1.5 C)",           20.5, 45, "LOW",    "HEAT"),
     ("very cold (-4 C)",                 18.0, 45, "HIGH",   "HEAT"),
-    ("slightly hot (+1.5 C), normal air", 23.5, 45, "LOW",    "COOL"),
+    ("slightly hot (+1.5 C), normal air", 23.5, 45, "MEDIUM", "COOL"),
     ("slightly hot (+1.5 C), humid air", 23.5, 75, "MEDIUM", "COOL"),
-    ("very hot (+4 C), dry air",         26.0, 20, "MEDIUM", "COOL"),
+    ("very hot (+4 C), dry air",         26.0, 20, "HIGH",   "COOL"),
     ("very hot (+4 C), humid air",       26.0, 75, "HIGH",   "COOL"),
 ]
 

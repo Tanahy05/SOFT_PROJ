@@ -101,14 +101,14 @@ RULES = [
     ("COOL",        None,                "LOW"),
     # R3: very cold -> heat strongly
     ("COLD",        None,                "HIGH"),
-    # R4: a little warm and the air is not humid -> cool gently
-    ("WARM",        ["DRY", "NORMAL"],   "LOW"),
-    # R5: a little warm and humid (feels hotter, AC also removes moisture) -> cool more
-    ("WARM",        ["HUMID"],           "MEDIUM"),
-    # R6: very hot but dry (dry heat feels less bad) -> medium cooling
+    # R4: a little warm -> medium cooling
+    #     (MEDIUM, not LOW: the sun warms the room fast, LOW cannot keep up)
+    ("WARM",        None,                "MEDIUM"),
+    # R5: very hot -> cool strongly
+    ("HOT",         None,                "HIGH"),
+    # R6: very hot but dry (dry heat feels less bad) -> also MEDIUM,
+    #     so together with R5 the level lands between MEDIUM and HIGH (still labelled HIGH)
     ("HOT",         ["DRY"],             "MEDIUM"),
-    # R7: very hot and normal or humid air -> cool strongly
-    ("HOT",         ["NORMAL", "HUMID"], "HIGH"),
 ]
 
 

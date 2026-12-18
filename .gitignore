@@ -1,0 +1,9 @@
+# Visual Studio settings (locked while VS is open)
+.vs/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Word lock files
+~$*

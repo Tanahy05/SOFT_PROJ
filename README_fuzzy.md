@@ -17,7 +17,7 @@ every line. The project rules allow a fuzzy library, but a library would hide th
 
 | File | What it contains |
 |---|---|
-| `fuzzy_controller.py` | membership shapes, fuzzy sets, the 7 rules, the inference steps, `control()` and `explain()` |
+| `fuzzy_controller.py` | membership shapes, fuzzy sets, the 6 rules, the inference steps, `control()` and `explain()` |
 | `test_fuzzy.py` | scenario tests, monotonic test, smoothness test, saves the plots |
 | `plots/membership_functions.png` | all fuzzy sets |
 | `plots/control_surface.png` | output level for every error and humidity |
@@ -37,7 +37,7 @@ Use it in code:
 from fuzzy_controller import control, explain
 
 level, label, mode = control(predicted_temp=24.5, target_temp=22.0, humidity=60)
-print(level, label, mode)          # about 56, MEDIUM, COOL
+print(level, label, mode)          # about 66, MEDIUM, COOL
 explain(24.5, 22.0, 60)            # prints memberships, fired rules and the result
 ```
 
@@ -97,12 +97,18 @@ set covers everything beyond the edge. Neighbouring sets overlap, so a value can
 | R1 | COMFORTABLE | (any) | OFF | the room will be fine, save energy |
 | R2 | COOL | (any) | LOW | a little cold, heat gently |
 | R3 | COLD | (any) | HIGH | very cold, heat strongly |
-| R4 | WARM | DRY or NORMAL | LOW | a little warm, cool gently |
-| R5 | WARM | HUMID | MEDIUM | humid air feels hotter, and the AC also removes moisture, so cool more |
-| R6 | HOT | DRY | MEDIUM | very hot, but dry heat feels less bad, so medium is enough |
-| R7 | HOT | NORMAL or HUMID | HIGH | very hot, cool strongly |
+| R4 | WARM | (any) | MEDIUM | a little warm; the sun warms the room fast, so LOW is not enough |
+| R5 | HOT | (any) | HIGH | very hot, cool strongly |
+| R6 | HOT | DRY | MEDIUM | dry heat feels less bad; together with R5 the level lands between MEDIUM and HIGH |
 
-Humidity is used only when cooling. Heating does not change humidity much, so we kept heating rules simple.
+Humidity is used only when the room is very hot. At +4 °C, dry air (20 %) gives about 73 (HIGH) and normal or
+humid air gives about 87 (HIGH). Heating does not change humidity much, so we kept heating rules simple.
+
+**Changed after the comparison.** The first version had 7 rules: WARM and DRY/NORMAL → LOW, WARM and HUMID → MEDIUM,
+HOT and DRY → MEDIUM, HOT and NORMAL/HUMID → HIGH. In the simulated room (see `README_comparison.md`) that cooled
+too weakly on sunny mornings, which are also dry. The new rules were chosen on the validation period, and the test
+period was used only to check them. We tried "WARM and HUMID → HIGH" too, but it failed the monotonic and smoothness
+tests, so humidity now only matters when the room is very hot.
 
 ## How one decision is made (the 5 Mamdani steps)
 
@@ -110,8 +116,9 @@ Example: predicted 25 °C, target 22 °C, humidity 70 % (this is what `explain(2
 
 1. **Fuzzification.** error = +3 °C → WARM 0.33, HOT 0.67. Humidity 70 % → HUMID 1.0.
 2. **Rule evaluation.** AND = min, OR = max.
-   - R5: WARM AND HUMID = min(0.33, 1.0) = **0.33** → MEDIUM
-   - R7: HOT AND (NORMAL or HUMID) = min(0.67, max(0, 1.0)) = **0.67** → HIGH
+   - R4: WARM = **0.33** → MEDIUM
+   - R5: HOT = **0.67** → HIGH
+   - R6: HOT AND DRY = min(0.67, 0) = 0, because 70 % is not dry at all.
    - All other rules have strength 0.
 3. **Implication (min).** The MEDIUM triangle is cut flat at height 0.33, the HIGH trapezoid at 0.67.
 4. **Aggregation (max).** The two cut shapes are joined into one shape (at each x take the higher one).
@@ -125,7 +132,7 @@ label OFF means the unit is off.
 ## Tests (`test_fuzzy.py`)
 
 1. **Scenarios** with target 22 °C: on target and 0.4 °C above → OFF; −1.5 °C → LOW HEAT; −4 °C → HIGH HEAT;
-   +1.5 °C normal air → LOW COOL; +1.5 °C humid → MEDIUM COOL; +4 °C dry → MEDIUM COOL; +4 °C humid → HIGH COOL.
+   +1.5 °C normal or humid air → MEDIUM COOL; +4 °C dry → HIGH COOL (level about 73); +4 °C humid → HIGH COOL (about 87).
 2. **Monotonic**: a bigger error (hot or cold side) never gives less power, at 20, 45 and 75 % humidity.
 3. **Smoothness**: stepping the error by 0.05 °C or humidity by 1 % never moves the level by more than 8 points
    (the biggest jump is about 6). A crisp if/else thermostat would jump from 0 straight to 100.
